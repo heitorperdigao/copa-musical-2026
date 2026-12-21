@@ -124,7 +124,17 @@
   .pl-row{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:9px;color:var(--mut)}
   .prog{flex:1;height:4px;background:rgba(255,255,255,.1);border-radius:2px;position:relative;cursor:pointer}
   .prog i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:2px;width:0}
-  .vol{width:90px;accent-color:var(--green)}
+  .vol{width:90px;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--green) var(--v,80%),rgba(255,255,255,.15) var(--v,80%));cursor:pointer}
+  .vol::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;border:0}
+  .vol::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:0}
+  .votebox{min-width:190px}
+  .votebox .vc{font-family:var(--mono);font-size:20px;font-weight:700;margin-top:4px}
+  .votebox .vc small{font-size:11px;color:var(--mut);font-weight:400}
+  .votebox .vbar{height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:6px;overflow:hidden}
+  .votebox .vbar i{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+  .act.ready{animation:ready 1s infinite}
+  @keyframes ready{50%{box-shadow:0 0 0 6px rgba(242,184,75,.25)}}
+  .hovertip{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin-top:6px}
   .sw{display:flex;gap:6px;margin-top:4px}
   .sw button{width:32px;height:30px;border-radius:7px;border:1px solid var(--line);font-family:var(--mono);font-weight:700}
   .sw .x1{border-color:var(--a);color:var(--a);box-shadow:0 0 12px -3px var(--a)}
@@ -213,7 +223,14 @@
   .pcard{--c:var(--a);position:relative;display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;padding:12px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);overflow:hidden;transition:.2s}
   .pcard.B{--c:var(--b)}
   .pcard:active{transform:scale(.98)}
-  .pcard .pc-cover{width:96px;height:96px;border-radius:10px;background:#222 center/auto 134% no-repeat}
+  .pcard{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .pcard .pc-cover{width:96px;height:96px;border-radius:10px;background:#222 center/auto 134% no-repeat;position:relative;display:grid;place-items:center}
+  .pcard .pc-cover i{font-style:normal;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:grid;place-items:center;font-size:13px;color:#fff;border:1px solid rgba(255,255,255,.3)}
+  .pcard .pc-cover.open i{background:var(--c);color:#111}
+  .pcard .pc-vote{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-top:8px}
+  .pcard.sel .pc-vote{color:var(--c)}
+  .pclip{border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#000;margin-top:-4px;border:1px solid var(--line)}
+  .pclip iframe{width:100%;height:100%;border:0;display:block}
   .pcard .pc-t{font-family:var(--serif);font-style:italic;font-size:24px;line-height:1.02;overflow-wrap:anywhere}
   .pcard .pc-a{font-family:var(--mono);font-size:9px;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
   .pcard .pc-n{font-size:40px;font-weight:300;color:transparent;-webkit-text-stroke:1.5px var(--c);line-height:1;padding-right:6px}
@@ -277,6 +294,7 @@
         <span class="vs">VS</span>
         <span class="mono" id="confr"></span>
         <span class="msg" id="msg"></span>
+        <span class="hovertip" id="hoverTip">passe o mouse<br>no card pra ouvir</span>
       </div>
       <div class="card B" id="cardB">
         <div class="c-top"><span class="num">2</span><div style="min-width:0"><div class="title" id="tB"></div><div class="artist" id="aB"></div></div><div class="eq"><i></i><i></i><i></i><i></i></div></div>
@@ -298,7 +316,7 @@
       <input type="range" class="vol" id="vol" min="0" max="100" value="80" title="Volume">
     </div>
     <div class="box"><div><span class="mono">Tocar</span><div class="sw"><button id="sw1">1</button><button id="sw2">2</button></div></div></div>
-    <div class="box"><div><span class="mono" id="vlabel">Votos · 0</span><div class="sw vbtn"><button class="v1" id="v1">+1 na 1</button><button class="v2" id="v2">+1 na 2</button></div></div></div>
+    <div class="box votebox"><div style="width:100%"><span class="mono">Votaram no celular</span><div class="vc" id="vlabel">0 <small>de 0</small></div><div class="vbar"><i id="vbar"></i></div></div></div>
     <button class="box act" id="act">Revelar</button>
     <button class="box hbtn" id="undo" title="Voltar um jogo">↶</button>
   </footer>
@@ -312,28 +330,15 @@
       <h2 class="m-title">Copa do Mundo <em>das Músicas</em></h2>
       <p class="m-sub">Mata-mata com os clipes de verdade. A música toca na tela grande, a galera vota pelo celular e só uma sai campeã.</p>
       <div class="steps">
-        <div class="step"><b>1</b><span>Crie a sala e mande o link</span></div>
-        <div class="step"><b>2</b><span>Clique no card pra tocar o clipe</span></div>
-        <div class="step"><b>3</b><span>Galera vota no celular ou <kbd>1</kbd> <kbd>2</kbd></span></div>
+        <div class="step"><b>1</b><span>Mande o link ou o QR pra galera</span></div>
+        <div class="step"><b>2</b><span>Passe o mouse no card e o clipe toca</span></div>
+        <div class="step"><b>3</b><span>Cada um vota no próprio celular</span></div>
         <div class="step"><b>4</b><span><kbd>Espaço</kbd> revela e passa de fase</span></div>
       </div>
     </div>
     <div class="m-panel"><div class="m-in">
-      <div id="modeChoose" style="display:flex;flex-direction:column;gap:12px">
-        <h3>Como vocês vão jogar?</h3>
-        <button class="mode room" id="mRoom">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
-          <span><b>Sala online <span class="tag">TOP</span></b><small>Cada um entra pelo link e vota do próprio celular. O resultado aparece pra todo mundo.</small></span>
-          <span class="arrow">→</span>
-        </button>
-        <button class="mode local" id="mLocal">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
-          <span><b>Todo mundo nesta tela</b><small>Sem celular: a galera vota apertando 1 ou 2 no teclado.</small></span>
-          <span class="arrow">→</span>
-        </button>
-      </div>
-      <div id="roomPanel" class="hidden" style="display:flex;flex-direction:column;gap:12px">
-        <h3>Sua sala está aberta</h3>
+      <div id="roomPanel" style="display:flex;flex-direction:column;gap:12px">
+        <h3>Sua sala está aberta · a galera entra pelo celular</h3>
         <div class="roomcard">
           <span class="mono">Código da sala</span>
           <div class="qr" id="qrMenu"></div>
@@ -345,7 +350,7 @@
       </div>
       <div class="m-actions">
         <button class="big" id="closeMenu">Bora jogar</button>
-        <button class="ghost danger hidden" id="closeRoom">Fechar sala</button>
+        <button class="ghost" id="newRoom">Trocar código</button>
         <button class="ghost" id="restart">Recomeçar</button>
         <button class="ghost" id="restartShuffle">Recomeçar sorteado</button>
       </div>
@@ -384,9 +389,12 @@
   <div id="plGame" class="hidden" style="display:flex;flex-direction:column;gap:12px">
     <div class="pl-meta"><span class="ph" id="plPh"></span><span class="dot" id="plConn">conectando</span></div>
     <span class="mono" id="plGameNo"></span>
-    <button class="pcard A" id="pcA"><span class="pc-fill"></span><span class="pc-cover" id="pcAc"></span><span style="min-width:0"><span class="pc-t" id="pcAt"></span><span class="pc-a" id="pcAa" style="display:block"></span></span><span class="pc-n">1</span></button>
+    <div class="pcard A" id="pcA" role="button" tabindex="0"><span class="pc-fill"></span><button class="pc-cover" id="pcAc" aria-label="Ver clipe da música 1"><i>▶</i></button><span style="min-width:0"><span class="pc-t" id="pcAt"></span><span class="pc-a" id="pcAa" style="display:block"></span><span class="pc-vote">toque pra votar</span></span><span class="pc-n">1</span></div>
+    <div class="pclip hidden" id="clipA"></div>
     <div class="pvs">VS</div>
-    <button class="pcard B" id="pcB"><span class="pc-fill"></span><span class="pc-cover" id="pcBc"></span><span style="min-width:0"><span class="pc-t" id="pcBt"></span><span class="pc-a" id="pcBa" style="display:block"></span></span><span class="pc-n">2</span></button>
+    <div class="pcard B" id="pcB" role="button" tabindex="0"><span class="pc-fill"></span><button class="pc-cover" id="pcBc" aria-label="Ver clipe da música 2"><i>▶</i></button><span style="min-width:0"><span class="pc-t" id="pcBt"></span><span class="pc-a" id="pcBa" style="display:block"></span><span class="pc-vote">toque pra votar</span></span><span class="pc-n">2</span></div>
+    <div class="pclip hidden" id="clipB"></div>
+    <p class="mono" style="text-align:center;line-height:1.6">toque na capa pra ver o clipe aqui no celular</p>
     <div class="pl-status" id="plStatus"></div>
   </div>
   <div class="pl-wait hidden" id="plWait">Esperando o dono da sala abrir o jogo…<br><span class="mono">deixa essa tela aberta</span></div>
@@ -457,7 +465,12 @@ function render(){
 }
 function renderVotes(){
   const {a,b}=tally(),n=a+b;
-  $("vlabel").textContent=`Votos · ${n}`;
+  const np=Object.keys(players).length,nv=Object.keys(S.remote||{}).length;
+  $("vlabel").innerHTML=`${nv} <small>de ${Math.max(np,nv)}</small>`;
+  $("vbar").style.width=(np?Math.min(100,nv/np*100):0)+"%";
+  const all=phase==="vote"&&np>0&&nv>=np;
+  $("act").classList.toggle("ready",all);
+  if(all&&!$("msg").textContent)$("msg").textContent="Todo mundo votou!";
   if(phase==="vote"){
     $("pA").textContent=$("pB").textContent="–";$("bA").style.width=$("bB").style.width="0";
     $("hA").textContent=$("hB").textContent=`${n} votos`;
@@ -475,6 +488,8 @@ function renderRows(){
   for(const id in players) if(now-players[id].last>35000) delete players[id];
   const ids=Object.keys(players);
   $("cnt").textContent=ids.length+(ids.length===1?" pessoa":" pessoas");
+  const nv=Object.keys(S.remote||{}).length;$("vlabel").innerHTML=`${nv} <small>de ${Math.max(ids.length,nv)}</small>`;
+  $("vbar").style.width=(ids.length?Math.min(100,nv/ids.length*100):0)+"%";
   if(!ids.length){$("rows").innerHTML=`<div class="empty">Ninguém entrou ainda.<br>Manda o link ou mostra o QR code.</div>`;return}
   $("rows").innerHTML=ids.sort((x,y)=>players[x].name.localeCompare(players[y].name)).map(id=>{
     const v=S.remote[id]&&S.remote[id].v;
@@ -526,17 +541,15 @@ function openRoom(code){
   store.set(KEY+"-room",room);
   $("side").classList.remove("hidden");$("codeSide").textContent=room;$("codeMenu").textContent=room;
   $("linkIn").value=roomLink();drawQR($("qrSide"),roomLink(),74);drawQR($("qrMenu"),roomLink(),114);
-  $("modeChoose").classList.add("hidden");$("roomPanel").classList.remove("hidden");$("closeRoom").classList.remove("hidden");
   $("btnRoom").textContent="Sala "+room;$("btnRoom").classList.add("live");
+  players={};S.remote={};
   if(conn)try{conn.end(true)}catch(e){}
   conn=mkConn(onMsg,[TOPIC(room)+"/in"],ok=>{online=ok;["connSide","connMenu"].forEach(id=>{$(id).className="dot"+(ok?" on":"");$(id).textContent=ok?"ao vivo":"conectando"});if(ok)publish()});
   renderRows();
 }
-function closeRoom(){
-  if(conn){try{conn.publish(TOPIC(room)+"/state","",{retain:true});conn.end()}catch(e){}conn=null}
-  room=null;players={};store.del(KEY+"-room");
-  $("side").classList.add("hidden");$("modeChoose").classList.remove("hidden");$("roomPanel").classList.add("hidden");$("closeRoom").classList.add("hidden");
-  $("btnRoom").textContent="Criar sala";$("btnRoom").classList.remove("live");
+function changeRoom(){
+  if(conn){try{conn.publish(TOPIC(room)+"/state","",{retain:true})}catch(e){}}
+  setTimeout(()=>openRoom(),300);
 }
 function onMsg(t,m){
   if(!m||!m.id)return;
@@ -640,14 +653,20 @@ function showChamp(){
 $("cardA").onclick=()=>{if(phase==="tie")setWinner(1);else if(cur!==1)playSide(1)};
 $("cardB").onclick=()=>{if(phase==="tie")setWinner(2);else if(cur!==2)playSide(2)};
 $("play").onclick=togglePlay;$("sw1").onclick=()=>playSide(1);$("sw2").onclick=()=>playSide(2);
-$("v1").onclick=()=>vote(1);$("v2").onclick=()=>vote(2);
+/* passar o mouse no card já toca */
+let hoverT=0;
+const canHover=matchMedia("(hover:hover) and (pointer:fine)").matches;
+if(!canHover)$("hoverTip").innerHTML="toque no card<br>pra ouvir";
+[["cardA",1],["cardB",2]].forEach(([id,n])=>{
+  $(id).addEventListener("mouseenter",()=>{if(!canHover||phase==="tie")return;clearTimeout(hoverT);hoverT=setTimeout(()=>{if(cur!==n)playSide(n)},350)});
+  $(id).addEventListener("mouseleave",()=>clearTimeout(hoverT));
+});
+$("vol").addEventListener("input",e=>e.target.style.setProperty("--v",e.target.value+"%"));
 $("act").onclick=act;$("undo").onclick=undo;
 $("btnBracket").onclick=showBracket;$("closeBracket").onclick=()=>$("ovBracket").classList.add("hidden");
 $("btnMenu").onclick=()=>$("ovMenu").classList.remove("hidden");$("closeMenu").onclick=()=>$("ovMenu").classList.add("hidden");
 $("btnRoom").onclick=()=>{if(!room)openRoom();$("ovMenu").classList.remove("hidden")};
-$("mRoom").onclick=()=>openRoom();
-$("mLocal").onclick=()=>$("ovMenu").classList.add("hidden");
-$("closeRoom").onclick=()=>{if(confirm("Fechar a sala? Quem estiver dentro vai sair."))closeRoom()};
+$("newRoom").onclick=()=>{if(confirm("Trocar o código da sala? Quem já entrou vai precisar do link novo."))changeRoom()};
 $("copyLink").onclick=()=>{const v=$("linkIn").value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Link copiado!")).catch(()=>{$("linkIn").select();toast("Selecionei o link, é só copiar")})};
 $("restart").onclick=()=>{if(confirm("Recomeçar a Copa do zero?")){newCup(false);$("ovMenu").classList.add("hidden");$("ovChamp").classList.add("hidden");render()}};
 $("restartShuffle").onclick=()=>{if(confirm("Recomeçar a Copa com confrontos sorteados?")){newCup(true);$("ovMenu").classList.add("hidden");$("ovChamp").classList.add("hidden");render()}};
@@ -655,8 +674,8 @@ $("seeBracket").onclick=()=>{$("ovChamp").classList.add("hidden");showBracket()}
 $("newCup").onclick=()=>{$("ovChamp").classList.add("hidden");$("ovMenu").classList.remove("hidden")};
 document.addEventListener("keydown",e=>{
   if(e.target.tagName==="INPUT")return;
-  if(e.key==="1"){phase==="tie"?setWinner(1):vote(1)}
-  else if(e.key==="2"){phase==="tie"?setWinner(2):vote(2)}
+  if(e.key==="1"){phase==="tie"?setWinner(1):playSide(1)}
+  else if(e.key==="2"){phase==="tie"?setWinner(2):playSide(2)}
   else if(e.code==="Space"){e.preventDefault();act()}
   else if(e.key==="p"||e.key==="P")togglePlay();
   else if(e.key==="Escape")["ovMenu","ovBracket"].forEach(id=>$(id).classList.add("hidden"));
@@ -669,7 +688,7 @@ S.remote=S.remote||{};
 $("ovMenu").classList.remove("hidden");
 const savedRoom=store.get(KEY+"-room");
 render();
-if(savedRoom&&window.mqtt)openRoom(savedRoom);
+if(window.mqtt)openRoom(savedRoom||undefined);
 const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.appendChild(tag);
 }
 
@@ -707,12 +726,15 @@ function startPlayer(code){
       $("pcA").className="pcard A win";$("plStatus").innerHTML=`🏆 <b>${esc(st.champ.t)}</b> é a melhor música de 2026!`;return;
     }
     $("pcB").classList.remove("hidden");document.querySelector(".pvs").classList.remove("hidden");
-    if(st.k!==myKey){myKey=st.k;myVote=null}
+    if(st.k!==myKey){myKey=st.k;myVote=null;closeClips()}
     $("plPh").textContent=st.ph;$("plGameNo").textContent=`Jogo ${st.game} de 127 · ${st.conf}`;
     fill("A",st.A);fill("B",st.B);
     const pa=$("pcA"),pb=$("pcB");
     pa.className="pcard A";pb.className="pcard B";
     pa.querySelector(".pc-fill").style.width=pb.querySelector(".pc-fill").style.width="0";
+    if(openClip)$("pc"+openClip+"c").classList.add("open");
+    pa.querySelector(".pc-vote").textContent=st.phase==="vote"?(myVote===1?"✓ seu voto":"toque pra votar"):"";
+    pb.querySelector(".pc-vote").textContent=st.phase==="vote"?(myVote===2?"✓ seu voto":"toque pra votar"):"";
     if(st.phase==="vote"){
       if(myVote)$(myVote===1?"pcA":"pcB").classList.add("sel");
       $("plStatus").innerHTML=myVote?`Seu voto: <b>${myVote}</b>. Dá pra trocar até a revelação.<br><span class="mono">${st.voters} ${st.voters===1?"pessoa votou":"pessoas votaram"}</span>`:`Toque na música que você quer que passe.`;
@@ -734,7 +756,19 @@ function startPlayer(code){
     myVote=v;send({t:"vote",k:st.k,v});draw();
     if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
   }
+  let openClip=null;
+  function closeClips(){["A","B"].forEach(x=>{$("clip"+x).innerHTML="";$("clip"+x).classList.add("hidden");$("pc"+x+"c").classList.remove("open")});openClip=null}
+  function toggleClip(side,e){
+    e.stopPropagation();if(!st)return;
+    const s=st.end?st.champ:st[side];if(!s)return;
+    if(openClip===side){closeClips();return}
+    closeClips();
+    $("clip"+side).innerHTML=`<iframe src="https://www.youtube.com/embed/${s.yt}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    $("clip"+side).classList.remove("hidden");$("pc"+side+"c").classList.add("open");openClip=side;
+  }
+  $("pcAc").onclick=e=>toggleClip("A",e);$("pcBc").onclick=e=>toggleClip("B",e);
   $("pcA").onclick=()=>pick(1);$("pcB").onclick=()=>pick(2);
+  ["pcA","pcB"].forEach((id,i)=>$(id).onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(i+1)}});
   if(name){$("plJoin").classList.add("hidden");$("plWait").classList.remove("hidden");connect()}
 }
 </script>
