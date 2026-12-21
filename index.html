@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copa do Mundo das Músicas 2026</title>
+<style>
+  :root{
+    --bg:#0c0a0d; --line:rgba(255,255,255,.09); --panel:rgba(20,18,24,.8);
+    --txt:#f4f1ee; --mut:#8d8794; --a:#3ad7e8; --b:#ff4f9a; --gold:#f2b84b; --green:#4ade80;
+    --mono:"JetBrains Mono",Consolas,"Courier New",monospace; --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{color:var(--txt);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden;background:var(--bg)}
+  #bgl{position:fixed;inset:0;z-index:-1;transition:background 1s;
+    background:radial-gradient(ellipse 55% 60% at 25% 55%,rgba(150,60,30,.35),transparent 70%),
+               radial-gradient(ellipse 50% 55% at 75% 45%,rgba(120,40,110,.35),transparent 70%),var(--bg)}
+  #bgl:after{content:"";position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(90px) saturate(1.4);opacity:.28;background-image:var(--art,none);transition:background-image 1s}
+  button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+  .mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em;font-size:9px;color:var(--mut)}
+  .app{display:grid;grid-template-rows:44px 1fr 76px;height:100vh;padding:0 20px 14px;gap:12px}
+
+  /* TOP */
+  header{display:flex;align-items:center;gap:24px;padding-top:8px}
+  header h1{font-size:15px;font-weight:700;white-space:nowrap}
+  header h1 span{color:var(--gold);font-size:11px;margin-left:10px;font-family:var(--mono)}
+  .phases{flex:1;display:flex;gap:8px}
+  .phase{flex:1}
+  .phase i{display:block;height:4px;border-radius:3px;background:rgba(255,255,255,.12);margin-bottom:5px;overflow:hidden;position:relative}
+  .phase i b{position:absolute;inset:0 auto 0 0;background:var(--gold);border-radius:3px;transition:width .5s}
+  .phase.done i b{background:rgba(255,255,255,.55)}
+  .phase.now .mono{color:var(--gold)}
+  .gameno{font-size:11px;color:var(--mut);white-space:nowrap}
+  .hbtn{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);padding:6px 10px;border-radius:6px}
+  .hbtn:hover{color:var(--txt);border-color:var(--mut)}
+
+  /* ARENA */
+  .arena{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);gap:12px;min-height:0}
+  .arena.pa{grid-template-columns:minmax(0,2.4fr) 110px minmax(0,.62fr)}
+  .arena.pb{grid-template-columns:minmax(0,.62fr) 110px minmax(0,2.4fr)}
+  .card{position:relative;border-radius:16px;padding:22px 26px;display:flex;flex-direction:column;min-width:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(0,0,0,.2));border:1px solid var(--line);
+    overflow:hidden;transition:transform .35s,box-shadow .35s,opacity .35s,filter .35s;cursor:pointer}
+  .card.A{--c:var(--a)} .card.B{--c:var(--b)}
+  .card.on{box-shadow:0 0 0 1px var(--c),0 0 60px -20px var(--c)}
+  .card.win{box-shadow:0 0 0 2px var(--c),0 0 90px -10px var(--c)}
+  .card.lose{opacity:.28;filter:grayscale(.9)}
+  .card.pick{box-shadow:0 0 0 1px var(--gold)} .card.pick:hover{box-shadow:0 0 0 2px var(--gold),0 0 50px -10px var(--gold)}
+  .c-top{display:flex;gap:14px;align-items:flex-start}
+  .card.B .c-top{flex-direction:row-reverse;text-align:right}
+  .num{font-size:60px;font-weight:300;line-height:.85;color:transparent;-webkit-text-stroke:1.5px var(--c);transition:font-size .4s}
+  .title{font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.3vw,36px);line-height:1.05;transition:font-size .4s;overflow-wrap:anywhere}
+  .artist{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.06em;margin-top:8px}
+  .eq{display:none;gap:2px;align-items:flex-end;height:14px;margin-left:auto}
+  .card.B .eq{margin-left:0;margin-right:auto}
+  .eq i{width:3px;background:var(--c);animation:eq .8s infinite ease-in-out alternate}
+  .eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}.eq i:nth-child(4){animation-delay:.1s}
+  @keyframes eq{from{height:3px}to{height:14px}}
+  .card.on .eq{display:flex}
+  .media{flex:1;display:grid;place-items:center;min-height:0;padding:16px 0;position:relative}
+  .vinyl{position:absolute;height:min(74%,330px);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle,#2a2a2a 0 6%,#111 6.5% 8%,transparent 8.5%),repeating-radial-gradient(circle,#0d0d0d 0 1.5px,#1a1a1a 1.5px 3px);
+    transform:translateX(var(--vx));animation:spin 5s linear infinite}
+  .card.A .vinyl{--vx:18%} .card.B .vinyl{--vx:-18%}
+  @keyframes spin{to{rotate:360deg}}
+  .cover{position:relative;height:min(70%,310px);max-width:100%;aspect-ratio:1;border-radius:3px;background:#222 center/auto 134% no-repeat;box-shadow:0 24px 50px rgba(0,0,0,.65)}
+  .vid{position:absolute;inset:16px 0;display:none;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .vid iframe{width:100%;height:100%;border:0}
+  .card.video .vid{display:block}
+  .card.video .vinyl,.card.video .cover{visibility:hidden}
+  .c-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+  .card.B .c-bot{flex-direction:row-reverse;text-align:right}
+  .hint b{display:block;color:var(--c);font-family:var(--mono);font-size:12px;letter-spacing:.06em;margin-top:4px}
+  .pct{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--c)}
+  .bar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:10px;position:relative;overflow:hidden}
+  .bar i{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--c);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .card.B .bar i{left:auto;right:0}
+  /* mini (card encolhido) */
+  .card.mini{padding:16px}
+  .card.mini .num{font-size:30px}
+  .card.mini .title{font-size:16px}
+  .card.mini .artist{font-size:8px}
+  .card.mini .pct{font-size:18px}
+  .card.mini .hint{display:none}
+  .card.mini .cover{height:auto;width:100%}
+  .card.mini .vinyl{display:none}
+
+  .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+  .mid .ph{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--gold);letter-spacing:.08em}
+  .vs{font-family:var(--serif);font-size:62px;color:transparent;-webkit-text-stroke:1.5px var(--gold);line-height:1}
+  .msg{font-size:12px;color:var(--green);font-weight:600;min-height:32px;max-width:120px;line-height:1.3;margin-top:8px}
+
+  /* BOTTOM */
+  footer{display:grid;grid-template-columns:1fr auto auto auto auto;gap:10px;min-height:0}
+  .box{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px;display:flex;align-items:center;gap:12px}
+  .play{width:42px;height:42px;border-radius:50%;background:var(--green);color:#0b2414;display:grid;place-items:center;flex:none;font-size:15px;font-weight:900}
+  .pl-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .pl-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-row{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:9px;color:var(--mut)}
+  .prog{flex:1;height:4px;background:rgba(255,255,255,.1);border-radius:2px;position:relative;cursor:pointer}
+  .prog i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:2px;width:0}
+  .vol{width:90px;accent-color:var(--green)}
+  .sw{display:flex;gap:6px;margin-top:4px}
+  .sw button{width:32px;height:30px;border-radius:7px;border:1px solid var(--line);font-family:var(--mono);font-weight:700}
+  .sw .x1{border-color:var(--a);color:var(--a);box-shadow:0 0 12px -3px var(--a)}
+  .sw .x2{border-color:var(--b);color:var(--b);box-shadow:0 0 12px -3px var(--b)}
+  .vbtn button{padding:0 12px;width:auto}
+  .vbtn .v1{color:var(--a);border-color:rgba(58,215,232,.4)} .vbtn .v2{color:var(--b);border-color:rgba(255,79,154,.4)}
+  .vbtn button:active{transform:scale(.92)}
+  .act{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#1a1206;background:var(--gold);border-color:var(--gold);min-width:130px;justify-content:center}
+  .act:hover{filter:brightness(1.1)}
+
+  /* OVERLAYS */
+  .overlay{position:fixed;inset:0;background:rgba(6,5,8,.9);backdrop-filter:blur(8px);z-index:10;display:grid;place-items:center;padding:20px}
+  .hidden{display:none!important}
+  .modal{background:#141118;border:1px solid var(--line);border-radius:14px;padding:26px;width:min(820px,100%);max-height:92vh;overflow:auto}
+  .modal h2{font-family:var(--serif);font-style:italic;font-weight:400;font-size:30px;margin-bottom:8px}
+  .modal p{color:var(--mut);font-size:13px;line-height:1.55;margin-bottom:14px}
+  .big{background:var(--gold);color:#1a1206;font-weight:800;padding:12px 22px;border-radius:8px;font-size:14px}
+  .champ{text-align:center}
+  .champ .trophy{font-size:80px;animation:bounce 1.2s infinite}
+  @keyframes bounce{50%{transform:translateY(-10px)}}
+  .champ .cover{margin:18px auto;height:220px;width:220px;background-size:auto 134%}
+  .champ h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:38px}
+  .bracket{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}
+  .round{min-width:180px;display:flex;flex-direction:column;gap:5px;justify-content:space-around}
+  .round h4{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--gold);margin-bottom:4px}
+  .m{background:#0b090c;border:1px solid var(--line);border-radius:6px;font-size:11px;overflow:hidden}
+  .m div{padding:4px 7px;display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+  .m div span:first-child{overflow:hidden;text-overflow:ellipsis}
+  .m div+div{border-top:1px solid var(--line)}
+  .m .w{color:var(--green);font-weight:700} .m .l{color:var(--mut);text-decoration:line-through}
+  .m.cur{border-color:var(--gold)}
+  .warnbar{position:fixed;left:50%;top:56px;transform:translateX(-50%);background:#3b1220;border:1px solid var(--b);color:#ffd0e0;padding:10px 16px;border-radius:8px;font-size:12px;z-index:5;max-width:90vw;text-align:center}
+
+  @media (max-width:1000px){
+    body{overflow:auto}.app{height:auto;grid-template-rows:auto auto auto}
+    .arena,.arena.pa,.arena.pb{grid-template-columns:1fr}.card{min-height:440px}
+    footer{grid-template-columns:1fr 1fr}.phases .mono{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="bgl"></div>
+<div class="app">
+  <header>
+    <h1>Copa do Mundo das Músicas<span>2026</span></h1>
+    <div class="phases" id="phases"></div>
+    <span class="gameno" id="gameno"></span>
+    <button class="hbtn" id="btnBracket">Chave</button>
+    <button class="hbtn" id="btnMenu">Menu</button>
+  </header>
+
+  <section class="arena" id="arena">
+    <div class="card A" id="cardA">
+      <div class="c-top"><span class="num">1</span><div style="min-width:0"><div class="title" id="tA"></div><div class="artist" id="aA"></div></div><div class="eq"><i></i><i></i><i></i><i></i></div></div>
+      <div class="media"><div class="vinyl"></div><div class="cover" id="cA"></div><div class="vid"><div id="ytA"></div></div></div>
+      <div class="c-bot"><div class="hint"><span class="mono" id="hA">Galera · 0 votos</span><b>Aperte 1 pra votar</b></div><span class="pct" id="pA">–</span></div>
+      <div class="bar"><i id="bA"></i></div>
+    </div>
+
+    <div class="mid">
+      <span class="ph" id="phName"></span>
+      <span class="vs">VS</span>
+      <span class="mono" id="confr"></span>
+      <span class="msg" id="msg"></span>
+    </div>
+
+    <div class="card B" id="cardB">
+      <div class="c-top"><span class="num">2</span><div style="min-width:0"><div class="title" id="tB"></div><div class="artist" id="aB"></div></div><div class="eq"><i></i><i></i><i></i><i></i></div></div>
+      <div class="media"><div class="vinyl"></div><div class="cover" id="cB"></div><div class="vid"><div id="ytB"></div></div></div>
+      <div class="c-bot"><div class="hint"><span class="mono" id="hB">Galera · 0 votos</span><b>Aperte 2 pra votar</b></div><span class="pct" id="pB">–</span></div>
+      <div class="bar"><i id="bB"></i></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="box">
+      <button class="play" id="play" title="Tocar / pausar (P)">▶</button>
+      <div class="pl-info">
+        <span class="mono" id="plSrc">YouTube · Música 1</span>
+        <span class="pl-title" id="plTitle"></span>
+        <div class="pl-row"><span id="plTime">0:00</span><div class="prog" id="prog"><i id="progI"></i></div><span id="plDur">0:00</span></div>
+      </div>
+      <input type="range" class="vol" id="vol" min="0" max="100" value="80" title="Volume">
+    </div>
+    <div class="box"><div><span class="mono">Tocar</span><div class="sw"><button id="sw1">1</button><button id="sw2">2</button></div></div></div>
+    <div class="box"><div><span class="mono" id="vlabel">Votos · 0</span><div class="sw vbtn"><button class="v1" id="v1">+1 na 1</button><button class="v2" id="v2">+1 na 2</button></div></div></div>
+    <button class="box act" id="act">Revelar</button>
+    <button class="box hbtn" id="undo" title="Voltar um jogo">↶</button>
+  </footer>
+</div>
+
+<div class="overlay hidden" id="ovMenu">
+  <div class="modal">
+    <h2>Como jogar</h2>
+    <p>São as <b>128 músicas</b> do vídeo, no mesmo chaveamento: 64 jogos na primeira fase, até a final.<br>
+      <b>1.</b> Clique no card (ou aperte <b>P</b>) pra tocar o clipe. Quando a música 1 acaba, a 2 começa sozinha.<br>
+      <b>2.</b> Cada um da galera vota apertando <b>1</b> ou <b>2</b> no teclado (ou nos botões "+1"). O placar fica escondido.<br>
+      <b>3.</b> Aperte <b>Revelar</b> (ou <b>Espaço</b>) e veja quem passou. Se empatar, clique na música que passa.<br>
+      <b>4.</b> <b>Espaço</b> de novo vai pro próximo jogo. O progresso fica salvo no navegador.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="big" id="closeMenu">Bora jogar</button>
+      <button class="hbtn" id="restart">Recomeçar a Copa (ordem do vídeo)</button>
+      <button class="hbtn" id="restartShuffle">Recomeçar com sorteio</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="ovBracket">
+  <div class="modal" style="width:min(1400px,100%)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h2>Chaveamento</h2><button class="hbtn" id="closeBracket">Fechar</button></div>
+    <div class="bracket" id="bracket"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="ovChamp">
+  <div class="modal champ">
+    <div class="trophy">🏆</div>
+    <p style="margin:0">A melhor música de 2026 é</p>
+    <div class="cover" id="chCover"></div>
+    <h3 id="chTitle"></h3>
+    <div class="artist" id="chArtist" style="color:var(--gold);margin:6px 0 18px"></div>
+    <button class="big" id="seeBracket">Ver chave completa</button>
+    <button class="hbtn" id="newCup" style="margin-left:8px">Nova Copa</button>
+  </div>
+</div>
+
+<div class="warnbar hidden" id="warnFile">Os clipes do YouTube não tocam abrindo o arquivo direto. Feche e abra pelo <b>ABRIR-COPA.bat</b> que está na mesma pasta.</div>
+
+<script>
+const SONGS=[["Voltável","Tarcísio do Acordeon","g1F5A3RWuGQ"],["Ignora - Ao Vivo","Felipe e Rodrigo","y15gPbntaLE"],["Dai Dai","Shakira, Burna Boy","fcnDmrtj6Sk"],["O Vovô Não Ta Casado","Biurifol, DJ Emige, B7 City","90cl5LTQIqk"],["Tiramisu","Don Toliver","KlhuSz0HbcE"],["Cuida do Pet","Oldilla, MC Iguinho CT, MC Willian","-fK39F0VKto"],["Amo Minha Favela","DJ Japa NK, MC Meno K","c70Dvo-LyM0"],["petal","Ariana Grande","Tc-gXkHAri8"],["CARNAVAL","Marina Sena, Psirico","mwg0izESzgg"],["Orbiter","Noah Kahan","OFcKm-5jSQE"],["Cura","Sotam, Yngrid","C63DnA-2D-c"],["Perfil do Mohamed","MC Lele JP, MC IG, MC Tuto, MC Ryan SP, MC Kelvinho","8hNR72D2LQM"],["Hooligan","BTS","Zv6JKobJyFY"],["VOGUE (feat. Tame Impala & FKA twigs)","Don Toliver","1QVc2oudTYU"],["Príncipe Encantado - Ao Vivo","Rey Vaqueiro","bHn321r_Hqg"],["I Just Might","Bruno Mars","mrV8kK5t0V8"],["Oi, Tudo Bem? - Ao Vivo","Zé Neto & Cristiano","vWO2Ui3vHbQ"],["JETSKI","Pedro Sampaio, MC Meno K, Melody","7CF5qbw8zec"],["Nicole Kidman","Adéla","3sB4Iv_tM7U"],["Game Time","Future, Tyla","JLucCHwY-2c"],["Peão Todo Tatuado","Jeninho, Mariana Fagundes","2yreX_ZCfgM"],["Hong Kong","The Weeknd","hX9S94XsySk"],["Champanhe - Ao Vivo","Grupo Menos é Mais","VNnd55XCX1E"],["What Did I Miss?","Drake","weU76DGHKU0"],["JAPONÊS","Brandão85, Matuê","pvH-NtivkQs"],["Burn This Shit Down","Travis Scott","2sUhJahVWyQ"],["Ilusão","Chorume do Grêmio","Eg47NFK-Hsg"],["BACKSTAGE","Matuê, BNYX, Azul Wynter, Bryan Yepes","J1Gyi8xo0tM"],["Arrependidaço (Onde Você Anda)","Ferrugem","mILYtp4UHIQ"],["QUANDO EU TOMO GIN DE 10","MC Neguinho do Morro","TWv6mWPj8CA"],["Desgraça","Anitta","r20zq0QfVM4"],["Postinho de Gasolina","João Gustavo e Murilo, Grelo","QU8wLdomMv0"],["Raindance (feat. Tems)","Dave, Tems","SOJpE1KMUbo"],["the cure","Olivia Rodrigo","B402rKl4bUg"],["Deixo","Leo Foguete","wPMoluYjdvg"],["Noite Fracassada","Heitor Santos","3K5xLOovY8A"],["Bala Alojada - Ao Vivo","Gusttavo Lima","PLq2A_GJbDw"],["Oh Galega da Porra | Meu Vício é Galega","Iguzin, Dlima7","i4ZJuf57v2E"],["QUE LOUCURA","DJ Exe, Cacau Chuu","miB6ZtDp8Jk"],["Puxa o Lança","MC Jvila, Kayblack, Veigh, Vulgo FK","F5TRbqPTBLQ"],["Flower In A Hurricane","Justice, Tame Impala, SZA","5dPwBWvmcbQ"],["Perdas e Danos - Ao Vivo","Sorriso Maroto, Ferrugem","S8gr1n5Vr3s"],["A Cena","Netto Brito, Pablo","I462VchM2lU"],["Hipnotiza","Diggo, Léo Santana","-wV71gxPQlk"],["Imagina Você","Ícaro e Gilmar","I0xFOKAtkMU"],["Amar ou Odiar","Ferrugem","LVjed2UKUWk"],["Menos Foco Mais Ansiedade (Ce Ta Nervosa)","DJ Andrelli, MC Jacaré, MC Ryan SP, Zanolini","NK4H4G13bZc"],["É Que Eu Não Te Esqueci","Ana Castela","qTVbdTffP5k"],["Aproveita Que Eu Tô Brigado - Ao Vivo","Nattan, Zé Vaqueiro","EKGic7WUtdM"],["5 Letras - Ao Vivo","Kamisa 10","z0KBMA3LJ-A"],["Displicente - Ao Vivo","Wesley Safadão, Rey Vaqueiro","0rwtjouOeZQ"],["Six Seven","Laurinha Costa, DJ Cabello","Md7kqHsWWs4"],["Raparigas","Filho do Piseiro","NiIO6Ua_TxU"],["Drag Path","Twenty One Pilots","m0BFZkPsoWY"],["Ain't In LA","Adéla","0ijm2Xui5N8"],["ALL THE LOVE (feat. Andre Troutman)","Kanye West","U2beixNMeWA"],["Babydoll","Jamie Miller","HQoB61gvVOw"],["Pós - Ao Vivo","Felipe e Rodrigo","7qcq8wAX9pU"],["Iceberg - Ao Vivo","Vitinho","ldBsUpstMKU"],["Se Saudade Sentir (Se Prepara 3)","MC Livinho, MC Pedrinho","XjxI5Qvpptc"],["Jontex (fumaça do ice)","MC Menor RF","tsmgLk-axI0"],["drop dead","Olivia Rodrigo","78wrful9cVU"],["Bass Persuades","Miley Cyrus","aWpw-Ynl0Yc"],["Calcinha de Renda - Ao Vivo","Panda, Gusttavo Lima","GVSS3lh_lCY"],["Eu Duvido - Ao Vivo","Guilherme e Benuto, Panda","5ymK_qr474k"],["SEQUÊNCIA CUNT","Pedro Sampaio, Irmãs de Pau, MC GW","_CW6HPGN7Vo"],["Mundo Fashion","TZ da Coronel, Matuê","QSU6uy7cx98"],["SS26","Charli XCX","twLhSqabby0"],["90/10 - Ao Vivo em São Paulo","Maiara & Maraisa","g5qvb2zxAFQ"],["Laço na Fivela","Oh Polêmico, Léo Santana","0IxzyN4k2ks"],["Dois Mundos - Ao Vivo","Dominguinho, João Gomes, Mestrinho","PpLsJB5-0FM"],["Relíquia do 2T","DJ GU, MC Vine7, MC Tuto","rIuKKV06CZA"],["Sal Grosso","Anitta, Kbrum","AevjWsReCtM"],["American Girls","Harry Styles","o6jQo3-iCao"],["Resenha Na Laje","Kew, DJ Gilcastro","O7buVI-wk9I"],["SWIM","BTS","b4iVv91Z6lY"],["Piranguera","Wiu","BbamsiZcmPY"],["As Quatro Estações - Ao Vivo","Dominguinho, João Gomes, Mestrinho","_CeeJdqCwaI"],["Resenha 011","DG e Batidão Stronda","im45iuYwIZg"],["pros menor da nova","G.A, Veigh, MC Morena","PRUdEka4vY0"],["Cabelo Pretinho ou Reflexo Alinhado","MC Copinho, DJ Buiu, Gata","XSQli77YZH0"],["Ta Pedindo Toma","MC Leozinho ZS, MC Murilo MT","mmWZzDPPykI"],["E85","Don Toliver","rVD-zV6ctoM"],["Mega Hair - Ao Vivo","Netto Brito, Luan Pereira","q1nA6EYUcwg"],["Sexy Nana","Aya Nakamura, La Rvfleuze","MEKERDMnC48"],["pensando direito","Delacruz, Péricles","5eKtzCSAd_w"],["Flash (Minha Mente)","Hugo & Guilherme, Zé Vaqueiro","akkCnFdhPWo"],["Self Aware","Temper City","mh4AQkw4Jjc"],["Serry B","Chorume do Grêmio","N149aYD-MJM"],["Direitos Iguais - Ao Vivo","Simone Mendes","8fN0xZd0g0E"],["Animal","KATSEYE","m7k9UMcHbr0"],["oh yeah?","Steve Lacy","yGHEis32s2Y"],["Bola Uma Vela (Trava Chip)","MC Meno K, DJ Yuri Pedrada","I-CFd8SjO34"],["Housewife","Tate McRae","DPEodkHzH-s"],["Stateside + Zara Larsson","PinkPantheress, Zara Larsson","lIxQe1R5hs0"],["Mentira ou Verdade","DJ Biel do Furduncinho, MC Jvila","Q-ESnb-c65A"],["Moreninha Tropical","Manzzy, MC GP, $CAM","tB4uPOgKRSI"],["Vou Tacar na Peka das Bebê","MC Kauan PV","w0lUwHqF6G0"],["Toda Hora em Vv","DJ 2L de Vila Velha, DJ KN de Vila Velha","wwZ-h4UA_Kc"],["GOSTOSIN","Anitta, Felipe Amorim, Hitmaker","w6nNddTCzTM"],["Mon Amour","Baco Exu do Blues, Marina Sena","pozGekTOAGs"],["DESFILE BÉLICO","Tokiodk, Pietro Zucaratto","7xfJElLxiOw"],["Saudade Estranha - Du Nada - Ao Vivo","Murilo Huff","5m1ysywXMgE"],["Não Mereço Ser Amante - Ao Vivo","Sorriso Maroto, Ludmilla, Kamisa 10","DW2ZW4nBqKY"],["Secondhand (feat. Rema)","Don Toliver","KCQ5Vcp4uKo"],["Aurora","Jão","eKXKe7tFFHY"],["EXAGERADO","MC Jvila, MC Meno K, MC Rodrigo do CN, DJ Glenner","6CvbeEo0Oqo"],["Carnívoro","MC Jacaré, MC Lele JP","hToGSAFPwds"],["Pau Pra Toda Obra","MC Jacaré, MC Ryan SP, MC IG, MC Lele JP","_XrUr8i18Is"],["Cadeira Cativa - Ao Vivo","Zé Neto & Cristiano","lBDDMrUCz1A"],["Ela Ké Cavucadinha","Gordinho Bolado, Cacau Chuu","nfpjsRxRt1g"],["hate that i made you love me","Ariana Grande","82-jTNka3uc"],["BbY WOW","Karol G, Judeline, Rusowsky","fRIhCiUVaKs"],["Resenha dos Amigos 2.0 (Especial)","DG e Batidão Stronda","Uv_wx-jFrwk"],["Deusa","BK', 2ZDinizz, Anchietx","tB7kvDZav00"],["Super Herói - Ao Vivo","Rey Vaqueiro","oKkQK7wzoSU"],["Risk It All","Bruno Mars","lY5V4hSLWY8"],["Só Com Ela - Ao Vivo","Murilo Huff, Matheus Fernandes","8jBSqYTByM4"],["Janice STFU","Drake","SD4yRDY9mek"],["Falta de Amor - Ao Vivo","Péricles, Ferrugem","TT3NAljLxVY"],["OLHA A MORAL - Ao Vivo","Luan Santana","SpsAPnEKT08"],["Geme Baixo","MC Jvila, Menor MC, DJ Dael, G.A","SBKPtYCaj-U"],["Famoso Ímã | O poderoso chatão","MC Lele JP, Poze do Rodo, MC Leozinho ZS","ODijwjs8Qvc"],["Gauchinha","DJ Japa NK, MC Meno K, MC Ryan SP","nH0MSzCBb7k"],["Brinda Aê - Ao Vivo","Grupo Menos é Mais","bxL3Hczjgbg"],["terradeninguem.com","Racionais MC's, Mano Brown","HRh2zhE4t0M"],["Resenha 062","DG e Batidão Stronda","JBl3zhHpnzo"],["NEM ERA PRA EU TÁ AQUI (Deus Que Me Escolheu)","Tokiodk","OGWsd2KFFHE"]].map(([t,a,yt])=>({t,a,yt}));
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const thumb=s=>`https://i.ytimg.com/vi/${s.yt}/hqdefault.jpg`;
+const PH={128:"FASE DE 128",64:"FASE DE 64",32:"FASE DE 32",16:"OITAVAS",8:"QUARTAS",4:"SEMIFINAL",2:"FINAL"};
+const PL={128:"128",64:"64",32:"32",16:"OITAVAS",8:"QUARTAS",4:"SEMI",2:"FINAL"};
+const KEY="copa-musical-2026-v3";
+let S, phase="vote";
+
+/* ---------- estado ---------- */
+function newCup(shuffle){
+  let order=SONGS.map((_,i)=>i);
+  if(shuffle) order.sort(()=>Math.random()-.5);
+  S={rounds:[order],results:[[]],va:0,vb:0};save();
+}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const R=()=>S.rounds.length-1, size=()=>S.rounds[R()].length, idx=()=>S.results[R()].length;
+function match(){const r=S.rounds[R()],i=idx();return{ia:r[i*2],ib:r[i*2+1],A:SONGS[r[i*2]],B:SONGS[r[i*2+1]]}}
+const done=()=>S.results.reduce((s,r)=>s+r.length,0);
+
+/* ---------- render ---------- */
+function render(){
+  const sz=size();
+  $("phases").innerHTML=[128,64,32,16,8,4,2].map(x=>{
+    const f=x>sz?100:x<sz?0:Math.round(idx()/(x/2)*100);
+    return `<div class="phase ${x===sz?"now":x>sz?"done":""}"><i><b style="width:${f}%"></b></i><span class="mono">${PL[x]}</span></div>`}).join("");
+  if(sz===1){$("gameno").textContent="Copa encerrada";stopAll();showChamp();return}
+  $("gameno").textContent=`Jogo ${done()+1} de 127`;
+  const {A,B}=match();
+  $("phName").textContent=PH[sz];$("confr").textContent=`Confronto ${idx()+1} de ${sz/2}`;
+  $("tA").textContent=A.t;$("aA").textContent=A.a;$("cA").style.backgroundImage=`url(${thumb(A)})`;
+  $("tB").textContent=B.t;$("aB").textContent=B.a;$("cB").style.backgroundImage=`url(${thumb(B)})`;
+  ["cardA","cardB"].forEach(c=>$(c).classList.remove("win","lose","pick","on","video","mini"));
+  $("arena").className="arena";
+  phase="vote";$("act").textContent="Revelar";$("msg").textContent="";
+  document.documentElement.style.setProperty("--art","none");
+  $("bgl").style.setProperty("--art",`url(${thumb(A)})`);
+  renderVotes();
+  setupPlayers();
+}
+function renderVotes(){
+  const a=S.va,b=S.vb,n=a+b;
+  $("vlabel").textContent=`Votos · ${n}`;
+  if(phase==="vote"){
+    $("pA").textContent=$("pB").textContent="–";$("bA").style.width=$("bB").style.width="0";
+    $("hA").textContent=$("hB").textContent=`Galera · ${n} votos`;
+  }else{
+    const pa=n?Math.round(a/n*100):50,pb=n?100-pa:50;
+    $("pA").textContent=pa+"%";$("pB").textContent=pb+"%";
+    $("hA").textContent=`Galera · ${a} votos`;$("hB").textContent=`Galera · ${b} votos`;
+    requestAnimationFrame(()=>{$("bA").style.width=pa+"%";$("bB").style.width=pb+"%"});
+  }
+}
+function vote(n){
+  if(phase!=="vote")return;
+  n===1?S.va++:S.vb++;save();renderVotes();
+  const c=$(n===1?"cardA":"cardB");c.animate([{transform:"scale(1.012)"},{transform:"scale(1)"}],{duration:180});
+  $("msg").textContent="Voto computado!";clearTimeout(vote.t);vote.t=setTimeout(()=>{if(phase==="vote")$("msg").textContent=""},900);
+}
+
+/* ---------- revelar / próximo ---------- */
+function act(){
+  if(size()===1)return;
+  if(phase==="vote")reveal();else if(phase==="revealed")next();
+}
+function reveal(){
+  phase="revealed";renderVotes();
+  if(S.va===S.vb){phase="tie";$("msg").textContent="Empate! Clique na música que passa.";
+    $("cardA").classList.add("pick");$("cardB").classList.add("pick");$("act").textContent="Desempate";return}
+  setWinner(S.va>S.vb?1:2);
+}
+function setWinner(w){
+  phase="revealed";S.pending=w;
+  ["cardA","cardB"].forEach(c=>$(c).classList.remove("pick"));
+  $("cardA").classList.add(w===1?"win":"lose");$("cardB").classList.add(w===2?"win":"lose");
+  const s=w===1?match().A:match().B;
+  $("msg").innerHTML=`<span style="color:var(--txt)">${esc(s.t)}</span> passou!`;
+  $("act").textContent=size()===2?"Ver campeã":"Próximo";
+  confetti(w===1?"#3ad7e8":"#ff4f9a");
+}
+function next(){
+  const {ia,ib}=match(),r=R();
+  S.results[r].push({a:ia,b:ib,w:S.pending===1?ia:ib,va:S.va,vb:S.vb});
+  if(S.results[r].length*2===S.rounds[r].length){S.rounds.push(S.results[r].map(m=>m.w));S.results.push([])}
+  S.va=S.vb=0;delete S.pending;save();render();
+  if(size()>1) setTimeout(()=>playSide(1),400);
+}
+function undo(){
+  let r=R();
+  if(!S.results[r].length&&r>0){S.rounds.pop();S.results.pop();r--}
+  if(!S.results[r].length)return;
+  S.results[r].pop();S.va=S.vb=0;delete S.pending;$("ovChamp").classList.add("hidden");save();render();
+}
+
+/* ---------- YouTube ---------- */
+let P={1:null,2:null}, ready={1:false,2:false}, cur=0, apiReady=false;
+window.onYouTubeIframeAPIReady=()=>{apiReady=true;setupPlayers()};
+function setupPlayers(){
+  if(!apiReady||size()===1)return;
+  const {A,B}=match();
+  [[1,"ytA",A],[2,"ytB",B]].forEach(([n,id,s])=>{
+    if(P[n]){try{P[n].cueVideoById(s.yt)}catch(e){};return}
+    ready[n]=false;
+    P[n]=new YT.Player(id,{videoId:s.yt,playerVars:{playsinline:1,rel:0,modestbranding:1,controls:1},
+      events:{onReady:e=>{ready[n]=true;e.target.setVolume(+$("vol").value);if(pendingPlay===n){pendingPlay=0;playSide(n)}},
+              onStateChange:e=>onState(n,e.data),
+              onError:e=>{if(cur===n)$("msg").textContent="Esse clipe não deixa tocar fora do YouTube 😕"}}});
+  });
+  cur=0;updateBar();
+}
+let pendingPlay=0;
+function playSide(n){
+  if(size()===1)return;
+  if(!P[n]||!ready[n]){pendingPlay=n;cur=n;layout();return}
+  const other=n===1?2:1;
+  try{P[other]&&ready[other]&&P[other].pauseVideo()}catch(e){}
+  cur=n;layout();P[n].playVideo();
+}
+function togglePlay(){
+  if(!cur){playSide(1);return}
+  const p=P[cur];if(!p||!ready[cur])return;
+  p.getPlayerState()===1?p.pauseVideo():p.playVideo();
+}
+function onState(n,st){
+  if(n!==cur)return;
+  $("play").textContent=st===1?"❚❚":"▶";
+  $(n===1?"cardA":"cardB").classList.toggle("on",st===1);
+  if(st===0&&n===1&&phase==="vote")playSide(2);
+}
+function layout(){
+  const A=$("cardA"),B=$("cardB");
+  A.classList.toggle("video",cur===1);B.classList.toggle("video",cur===2);
+  A.classList.toggle("mini",cur===2);B.classList.toggle("mini",cur===1);
+  $("arena").className="arena"+(cur===1?" pa":cur===2?" pb":"");
+  A.classList.toggle("on",false);B.classList.toggle("on",false);
+  const s=cur===2?match().B:match().A;$("bgl").style.setProperty("--art",`url(${thumb(s)})`);
+  updateBar();
+}
+function updateBar(){
+  if(size()===1)return;
+  const n=cur||1,s=n===1?match().A:match().B;
+  $("plSrc").textContent="YouTube · Música "+n;$("plTitle").textContent=s.t+" — "+s.a;
+  $("sw1").className=cur===1?"x1":"";$("sw2").className=cur===2?"x2":"";
+  if(!cur){$("play").textContent="▶";$("progI").style.width="0";$("plTime").textContent=$("plDur").textContent="0:00"}
+}
+function stopAll(){[1,2].forEach(n=>{try{P[n]&&ready[n]&&P[n].stopVideo()}catch(e){}});cur=0}
+const fmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+setInterval(()=>{const p=P[cur];if(!cur||!p||!ready[cur]||!p.getDuration)return;
+  const d=p.getDuration(),c=p.getCurrentTime();if(d){$("progI").style.width=(c/d*100)+"%";$("plTime").textContent=fmt(c);$("plDur").textContent=fmt(d)}},400);
+$("prog").onclick=e=>{const p=P[cur];if(!p||!ready[cur])return;const r=e.currentTarget.getBoundingClientRect();p.seekTo(p.getDuration()*(e.clientX-r.left)/r.width,true)};
+$("vol").oninput=e=>[1,2].forEach(n=>{try{ready[n]&&P[n].setVolume(+e.target.value)}catch(x){}});
+
+/* ---------- confete ---------- */
+function confetti(color){
+  const cv=document.createElement("canvas");cv.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:20";
+  cv.width=innerWidth;cv.height=innerHeight;document.body.appendChild(cv);const g=cv.getContext("2d");
+  const cols=[color,"#f2b84b","#ffffff"];
+  const ps=Array.from({length:140},()=>({x:innerWidth/2+(Math.random()-.5)*300,y:innerHeight*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,r:Math.random()*6+3,c:cols[Math.random()*3|0],a:Math.random()*6}));
+  let f=0;(function loop(){g.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.a+=.2;g.fillStyle=p.c;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);g.restore()});
+    if(++f<110)requestAnimationFrame(loop);else cv.remove()})();
+}
+
+/* ---------- chave & campeã ---------- */
+function showBracket(){
+  let h="";
+  S.rounds.forEach((r,ri)=>{
+    if(r.length===1){h+=`<div class="round"><h4>CAMPEÃ</h4><div class="m"><div class="w">🏆 ${esc(SONGS[r[0]].t)}</div></div></div>`;return}
+    h+=`<div class="round"><h4>${PH[r.length]}</h4>`;
+    for(let i=0;i<r.length;i+=2){
+      const res=S.results[ri][i/2],A=SONGS[r[i]],B=SONGS[r[i+1]],c=x=>res?(res.w===x?"w":"l"):"";
+      const isCur=ri===R()&&i/2===idx();
+      h+=`<div class="m ${isCur?"cur":""}"><div class="${c(r[i])}"><span>${esc(A.t)}</span><span>${res?res.va:""}</span></div><div class="${c(r[i+1])}"><span>${esc(B.t)}</span><span>${res?res.vb:""}</span></div></div>`;
+    }
+    h+="</div>";
+  });
+  $("bracket").innerHTML=h;$("ovBracket").classList.remove("hidden");
+}
+function showChamp(){
+  const s=SONGS[S.rounds[R()][0]];
+  $("chCover").style.backgroundImage=`url(${thumb(s)})`;$("chTitle").textContent=s.t;$("chArtist").textContent=s.a;
+  $("ovChamp").classList.remove("hidden");confetti("#f2b84b");
+}
+
+/* ---------- eventos ---------- */
+$("cardA").onclick=()=>{if(phase==="tie")setWinner(1);else if(cur!==1)playSide(1)};
+$("cardB").onclick=()=>{if(phase==="tie")setWinner(2);else if(cur!==2)playSide(2)};
+$("play").onclick=togglePlay;$("sw1").onclick=()=>playSide(1);$("sw2").onclick=()=>playSide(2);
+$("v1").onclick=()=>vote(1);$("v2").onclick=()=>vote(2);
+$("act").onclick=act;$("undo").onclick=undo;
+$("btnBracket").onclick=showBracket;$("closeBracket").onclick=()=>$("ovBracket").classList.add("hidden");
+$("btnMenu").onclick=()=>$("ovMenu").classList.remove("hidden");$("closeMenu").onclick=()=>$("ovMenu").classList.add("hidden");
+$("restart").onclick=()=>{if(confirm("Recomeçar a Copa do zero?")){newCup(false);$("ovMenu").classList.add("hidden");$("ovChamp").classList.add("hidden");render()}};
+$("restartShuffle").onclick=()=>{if(confirm("Recomeçar a Copa com confrontos sorteados?")){newCup(true);$("ovMenu").classList.add("hidden");$("ovChamp").classList.add("hidden");render()}};
+$("seeBracket").onclick=()=>{$("ovChamp").classList.add("hidden");showBracket()};
+$("newCup").onclick=()=>{$("ovChamp").classList.add("hidden");$("ovMenu").classList.remove("hidden")};
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT")return;
+  if(e.key==="1"){phase==="tie"?setWinner(1):vote(1)}
+  else if(e.key==="2"){phase==="tie"?setWinner(2):vote(2)}
+  else if(e.code==="Space"){e.preventDefault();act()}
+  else if(e.key==="p"||e.key==="P")togglePlay();
+  else if(e.key==="Escape")document.querySelectorAll(".overlay").forEach(o=>o.id!=="ovChamp"&&o.classList.add("hidden"));
+});
+
+/* ---------- start ---------- */
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.rounds){newCup(false);$("ovMenu").classList.remove("hidden")}
+if(location.protocol==="file:")$("warnFile").classList.remove("hidden");
+render();
+const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.appendChild(tag);
+</script>
+</body>
+</html>
